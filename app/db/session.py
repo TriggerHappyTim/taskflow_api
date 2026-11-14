@@ -4,20 +4,14 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.core.config import settings
 
-# URL берём из настроек (.env): SQLite локально, PostgreSQL в Docker
-DATABASE_URL = settings.DATABASE_URL
-
-# Создаём "движок" — он управляет соединениями с БД
-engine = create_async_engine(settings.database_url, echo=False)
-
-# Фабрика сессий — через неё будем делать запросы
+engine = create_async_engine(settings.DATABASE_URL, echo=False)
 AsyncSessionLocal = async_sessionmaker(
     engine,
     class_=AsyncSession,
     expire_on_commit=False,
 )
 
-# Зависимость FastAPI: даёт сессию БД каждому запросу
+
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     async with AsyncSessionLocal() as session:
         try:

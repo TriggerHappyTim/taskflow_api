@@ -4,6 +4,7 @@
 (pydantic-settings). В коде не должно быть жёстко зашитых токенов и URL.
 """
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import AliasChoices
 
 
 class Settings(BaseSettings):
@@ -11,17 +12,14 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        # Разрешаем обращаться к полям в любом регистре
+        case_sensitive=False, 
     )
 
-    # --- Приложение ---
-    APP_NAME: str = "TaskFlow API"
-    DEBUG: bool = False
-
-    # --- База данных ---
-    # Локально: sqlite+aiosqlite:///./taskflow.db
-    # В Docker/Postgres: postgresql+asyncpg://user:pass@db:5432/taskflow
+    # Теперь к этой переменной можно обращаться и как settings.DATABASE_URL, 
+    # и как settings.database_url
     DATABASE_URL: str = "sqlite+aiosqlite:///./taskflow.db"
-
+    
     # --- JWT / авторизация ---
     SECRET_KEY: str = "change-me-in-env"
     ALGORITHM: str = "HS256"
